@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Signup — MediDoc</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="doctors.css">
+</head>
+<body>
+<header><a href="index.html" class="logo">✚ MediDoc</a><a href="patient-login.html">Login →</a></header>
+<section style="max-width:500px">
+  <h1>Create Patient Account</h1>
+  <p>Book doctors, track consultations, get prescriptions.</p>
+  <form id="patientSignupForm" class="auth-form">
+    <label>Full Name</label><input id="pName" required placeholder="John Ade">
+    <label>Email</label><input id="pEmail" type="email" required placeholder="you@gmail.com">
+    <label>Phone (Nigeria)</label><input id="pPhone" required placeholder="0803...">
+    <label>Password (min 8)</label><input id="pPassword" type="password" required minlength="8">
+    <label>Date of Birth</label><input id="pDob" type="date" required>
+    <label>Gender</label>
+    <select id="pGender"><option>Male</option><option>Female</option><option>Prefer not to say</option></select>
+    <button class="btn full" type="submit">Create Account</button>
+    <p id="pMsg"></p>
+  </form>
+  <p style="margin-top:14px;font-size:14px">Are you a doctor? <a href="doctor-signup.html" style="color:#00a86b;font-weight:bold">Join as Doctor</a></p>
+</section>
+<script src="patient-auth.js"></script>
+</body>
+</html>

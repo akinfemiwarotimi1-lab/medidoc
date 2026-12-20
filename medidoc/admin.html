@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Verify Doctors</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="doctors.css">
+<style>
+.admin-card{background:white;border:1px solid #eee;border-radius:20px;padding:20px;margin-bottom:16px}
+.admin-card img{width:90px;height:90px;border-radius:50%;object-fit:cover}
+.doc-preview{width:100%;max-height:300px;object-fit:contain;background:#f5f5f5;border-radius:12px;margin:10px 0}
+.approve{background:#00a86b;color:white;border:none;padding:12px 18px;border-radius:10px;font-weight:bold;cursor:pointer}
+.reject{background:#e74c3c;color:white;border:none;padding:12px 18px;border-radius:10px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="logo">✚ MediDoc Admin</a><span>Only Admin</span></header>
+<section>
+  <h1>Doctor Verifications</h1>
+  <p>Check license + certificate + ID. Name must match for all 3.</p>
+  <div style="display:flex;gap:8px;margin:16px 0">
+    <button onclick="showFilter('pending')" class="filter-btn active">Pending</button>
+    <button onclick="showFilter('approved')" class="filter-btn">Approved</button>
+    <button onclick="showFilter('rejected')" class="filter-btn">Rejected</button>
+  </div>
+  <div id="adminList"></div>
+</section>
+<script>
+let current = 'pending';
+function showFilter(s){ current=s; document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); event.target.classList.add('active'); renderAdmin(); }
+function getDocs(){ return JSON.parse(localStorage.getItem('medidoc_registered')||'[]'); }
+function saveDocs(l){ localStorage.setItem('medidoc_registered', JSON.stringify(l)); }
+function renderAdmin(){
+  const list = getDocs().filter(d=>d.status===current);
+  const el = document.getElementById('adminList');
+  if(!list.length){ el.innerHTML=`<p>No ${current} doctors.</p>`; return; }
+  el.innerHTML = list.map(d=>`
+    <div class="admin-card">
+      <div style="display:flex;gap:14px;align-items:center"><img src="${d.img}"><div><h3>${d.name}</h3><p>${d.specialty} • ₦${d.price} • ${d.license}</p><p>${d.email} • Submitted: ${d.submittedAt||''}</p><p><b>Status:</b> ${d.status.toUpperCase()}</p></div></div>
+      <p><b>Certificate:</b> ${d.certificateName||'Uploaded'}</p>
+      <img class="doc-preview" src="${d.certificate}">
+      <p><b>Government ID:</b></p>
+      <img class="doc-preview" src="${d.govId}">
+      <div style="display:flex;gap:10px">
+        ${d.status!=='approved'?`<button class="approve" onclick="setStatus(${d.id},'approved')">✅ Approve Doctor</button>`:''}
+        ${d.status!=='rejected'?`<button class="reject" onclick="setStatus(${d.id},'rejected')">❌ Reject - Fake License</button>`:''}
+        ${d.status!=='pending'?`<button onclick="setStatus(${d.id},'pending')">↩ Back to Pending</button>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+function setStatus(id, status){
+  const all = getDocs(); const doc = all.find(d=>d.id===id);
+  if(status==='approved' && !confirm(`Approve ${doc.name} with license ${doc.license}? You don check certificate?`)) return;
+  if(status==='rejected' && !confirm(`Reject ${doc.name}? E no go fit login.`)) return;
+  doc.status=status; saveDocs(all); renderAdmin();
+  alert(status==='approved' ? 'Doctor Approved! E go show for patients now.' : 'Status updated.');
+}
+renderAdmin();
+</script>
+</body>
+</html>

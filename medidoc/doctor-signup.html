@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Signup — MediDoc</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="doctors.css">
+</head>
+<body>
+<header><a href="index.html" class="logo">✚ MediDoc</a><a href="doctor-login.html">Doctor Login →</a></header>
+
+<section style="max-width:500px">
+  <h1>Join as a Doctor</h1>
+  <p>Verified MDCN doctors only. Your license will be checked.</p>
+
+  <form id="signupForm" class="auth-form">
+    <label>Full Name</label>
+    <input id="name" required placeholder="Dr. Adaeze Okonkwo">
+
+    <label>Email</label>
+    <input id="email" type="email" required placeholder="doctor@gmail.com">
+
+    <label>Password (min 8 characters)</label>
+    <input id="password" type="password" required minlength="8" placeholder="••••••••">
+
+    <label>MDCN License Number</label>
+    <input id="license" required placeholder="e.g. MDCN/12345/2018">
+    <small>Format: MDCN / numbers / year. Example: MDCN/12345/2018</small>
+
+    <label>Specialty</label>
+    <select id="specialty">
+  <option>General</option>
+  <option>Pediatrician</option>
+  <option>Dermatologist</option>
+  <option>Gynecologist</option>
+  <option>Cardiologist</option>
+  <option>Psychiatrist</option>
+  <option>Dentist</option>
+</select>
+
+    <label>Consultation Price (₦)</label>
+    <input id="price" type="number" required placeholder="5000">
+    <label>MDCN Certificate (Photo / PDF)</label>
+    <input id="certFile" type="file" accept="image/*,.pdf" required>
+    <small>Take clear photo of your MDCN certificate. Name must match.</small>
+
+    <label>Government ID (NIN / Passport / Driver's License)</label>
+    <input id="idFile" type="file" accept="image/*,.pdf" required>
+    <small>For identity verification only. We no go share am.</small>
+
+    <label>Passport Photo</label>
+    <input id="photoFile" type="file" accept="image/*" required>
+
+    <button class="btn full" type="submit">Create Doctor Account</button>
+    <p id="msg"></p>
+  </form>
+</section>
+
+<script src="doctor-auth.js"></script>
+</body>
+</html>

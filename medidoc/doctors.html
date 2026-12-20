@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Doctors — MediDoc</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="doctors.css">
+</head>
+<body>
+<header>
+  <a href="index.html" class="logo">✚ MediDoc</a>
+  <a href="index.html">← Back Home</a>
+</header>
+<section>
+  <h1>Find a Doctor</h1>
+  <p>Only verified, approved real doctors show here.</p>
+  <div class="filters">
+    <button onclick="filterDoctors('All')" class="filter-btn active">All</button>
+    <button onclick="filterDoctors('General')" class="filter-btn">General</button>
+    <button onclick="filterDoctors('Pediatrician')" class="filter-btn">Pediatrician</button>
+    <button onclick="filterDoctors('Dermatologist')" class="filter-btn">Dermatologist</button>
+    <button onclick="filterDoctors('Gynecologist')" class="filter-btn">Gynecologist</button>
+    <button onclick="filterDoctors('Cardiologist')" class="filter-btn">Cardiologist</button>
+    <button onclick="filterDoctors('Psychiatrist')" class="filter-btn">Psychiatrist</button>
+    <button onclick="filterDoctors('Dentist')" class="filter-btn">🦷 Dentist</button>
+  </div>
+  <label class="available-only"><input type="checkbox" id="availableCheck" onchange="renderDoctors()"> Show only Available Now</label>
+  <div id="doctorsGrid" class="doctors-grid"></div>
+</section>
+<script src="app.js"></script>
+</body>
+</html>

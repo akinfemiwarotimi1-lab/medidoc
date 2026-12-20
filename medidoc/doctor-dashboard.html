@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Dashboard — MediDoc</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="doctors.css">
+<style>
+.dash-card{background:white;border-radius:18px;padding:18px;margin-bottom:14px;border:1px solid #eee}
+.toggle{padding:10px 16px;border-radius:999px;border:none;font-weight:bold;cursor:pointer}
+.toggle.on{background:#00a86b;color:white}
+.toggle.off{background:#ddd}
+.booking-row{display:flex;gap:12px;align-items:flex-start}
+.booking-row img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.chat-btn{background:#00a86b;color:white;padding:9px 14px;border-radius:999px;font-weight:bold;font-size:13px;display:inline-block;margin-top:8px}
+.presc-btn{background:white;color:#00a86b;border:1px solid #00a86b;padding:9px 14px;border-radius:999px;font-weight:bold;font-size:13px;display:inline-block;margin-top:8px;margin-left:6px}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="logo">✚ MediDoc</a><button onclick="logoutDoctor()" style="border:none;background:none;cursor:pointer">Logout →</button></header>
+
+<section style="max-width:700px">
+  <div id="doctorHeader"></div>
+
+  <div class="dash-card" style="background:#00a86b;color:white">
+    <h3>💰 Your Earnings (80%)</h3>
+    <p id="earningsText" style="font-size:18px;margin-top:6px">Loading...</p>
+    <small>MediDoc keeps 20% for every consultation. You go get 80%. Payout every Friday.</small>
+  </div>
+
+  <div class="dash-card">
+    <h3>Availability — Can Patients See You?</h3>
+    <p style="font-size:14px;color:#666;margin:6px 0">If OFF, you no go show as Available Now for doctors page.</p>
+    <button id="availBtn" class="toggle" onclick="toggleAvailable()">Loading...</button>
+  </div>
+
+  <h2>My Patients & Bookings</h2>
+  <div id="bookingsList"></div>
+</section>
+
+<script>
+const current = JSON.parse(localStorage.getItem('medidoc_current_doctor') || 'null');
+if(!current){ alert("Login as doctor first"); window.location.href='doctor-login.html'; }
+
+function getDocs(){ return JSON.parse(localStorage.getItem('medidoc_registered')||'[]'); }
+function saveDocs(l){ localStorage.setItem('medidoc_registered', JSON.stringify(l)); }
+
+function renderDoctor(){
+  const docs = getDocs();
+  const me = docs.find(d=>d.id===current.id) || current;
+  document.getElementById('doctorHeader').innerHTML = `
+    <div class="dash-card" style="display:flex;gap:14px;align-items:center">
+      <img src="${me.img}" style="width:80px;height:80px;border-radius:50%;object-fit:cover">
+      <div><h2>${me.name}</h2><p>${me.specialty} • ✅ Verified • ${me.license}</p><p>${me.email} • Base: ₦${Number(me.price).toLocaleString()}</p></div>
+    </div>`;
+  const btn = document.getElementById('availBtn');
+  btn.textContent = me.available ? '🟢 Available Now — Click to Go Offline' : '⚪ Offline — Click to Go Available';
+  btn.className = 'toggle ' + (me.available ? 'on' : 'off');
+
+  const allBookings = JSON.parse(localStorage.getItem('medidoc_all_bookings')||'[]');
+  const mine = allBookings.filter(b=>b.doctorId===me.id);
+  const totalEarn = mine.reduce((s,b)=>s+(b.doctorEarns||0),0);
+  const adminCut = mine.reduce((s,b)=>s+(b.adminFee||0),0);
+  document.getElementById('earningsText').innerHTML = `Consultations: ${mine.length} • You Earn: <b>₦${totalEarn.toLocaleString()}</b> • MediDoc Fee: ₦${adminCut.toLocaleString()}`;
+
+  if(!mine.length){
+    document.getElementById('bookingsList').innerHTML = `<div class="dash-card" style="text-align:center;color:#666">No bookings yet. Turn Available ON so patients fit see you for doctors page.</div>`;
+    return;
+  }
+  document.getElementById('bookingsList').innerHTML = mine.slice().reverse().map(b=>`
+    <div class="dash-card">
+      <div class="booking-row">
+        <img src="${b.patientImg || 'https://i.pravatar.cc/100'}">
+        <div style="flex:1">
+          <b>${b.patientName}</b> <span style="font-size:12px;color:#888">• ${b.id}</span><br>
+          <small>${b.type} • ${b.time} • ${b.date} • Paid ₦${b.price.toLocaleString()} via ${b.payMethod}</small><br>
+          <p style="margin-top:6px"><b>Symptoms:</b> ${b.symptoms || 'Not provided'}</p>
+          <p><b>You earn:</b> <span style="color:#00a86b">₦${b.doctorEarns?.toLocaleString()}</span> • Admin: ₦${b.adminFee?.toLocaleString()}</p>
+          <p>📞 Patient Phone: ${b.patientPhone || 'Not shared yet'}</p>
+          <a href="consultation.html" class="chat-btn" onclick="localStorage.setItem('lastBooking', JSON.stringify(${JSON.stringify(b).replace(/"/g, '&quot;')}))">💬 Chat • Voice Note • Image</a>
+          <span class="presc-btn" onclick="alert('Prescription feature: Doctor go type prescription here, patient go download PDF. We go add am for next update.')">📝 Send Prescription</span>
+          <p style="font-size:12px;color:#888;margin-top:8px">Chat with patient from anywhere — text, voice note, or image.</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleAvailable(){
+  const docs = getDocs();
+  const me = docs.find(d=>d.id===current.id);
+  if(me){ me.available = !me.available; saveDocs(docs); localStorage.setItem('medidoc_current_doctor', JSON.stringify(me)); renderDoctor(); }
+}
+function logoutDoctor(){ localStorage.removeItem('medidoc_current_doctor'); window.location.href='doctor-login.html'; }
+renderDoctor();
+</script>
+</body>
+</html>

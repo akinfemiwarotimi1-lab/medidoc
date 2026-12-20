@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Consultation — MediDoc</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="doctors.css">
+<style>
+.consult-types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:14px 0}
+.type-card{background:white;border:2px solid #eee;border-radius:16px;padding:16px;text-align:center;cursor:pointer}
+.type-card.selected{border-color:#00a86b;background:#e6f9f1}
+.time-grid{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.time-btn{padding:10px 14px;border:1px solid #ddd;border-radius:999px;background:white;cursor:pointer}
+.time-btn.selected{background:#00a86b;color:white;border-color:#00a86b}
+textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;min-height:80px}
+.summary{background:white;border-radius:16px;padding:18px;margin-top:16px}
+.patient-bar{display:flex;gap:12px;align-items:center;background:white;padding:12px;border-radius:14px;margin-bottom:14px}
+.patient-bar img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+@media(max-width:600px){ .consult-types{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header><a href="index.html" class="logo">✚ MediDoc</a><a href="doctors.html">← Back to Doctors</a></header>
+
+<section style="max-width:600px">
+  <div id="patientBar"></div>
+  <div id="doctorInfo"></div>
+
+  <h2 style="margin-top:20px">Choose Consultation Type</h2>
+  <div class="consult-types">
+    <div class="type-card" data-type="Chat" data-price="3000" onclick="selectType(this)"><div style="font-size:28px">💬</div><b>Chat</b><p>₦3,000</p><small>Text chat • 30 mins</small></div>
+    <div class="type-card selected" data-type="Audio" data-price="5000" onclick="selectType(this)"><div style="font-size:28px">📞</div><b>Audio</b><p>₦5,000</p><small>Voice call • 30 mins</small></div>
+    <div class="type-card" data-type="Video" data-price="7500" onclick="selectType(this)"><div style="font-size:28px">📹</div><b>Video</b><p>₦7,500</p><small>Video call • 30 mins</small></div>
+  </div>
+
+  <h3>Choose Time (Today)</h3>
+  <div class="time-grid" id="timeGrid"></div>
+
+  <h3 style="margin-top:16px">What are your symptoms?</h3>
+  <textarea id="symptoms" placeholder="e.g. I have fever, headache and body pain since yesterday..."></textarea>
+
+  <div class="summary">
+    <p>Doctor: <b id="sumDoctor"></b></p>
+    <p>Type: <b id="sumType">Audio</b></p>
+    <p>Time: <b id="sumTime">Select time</b></p>
+    <p>Total: <b id="sumPrice" style="color:#00a86b;font-size:20px">₦5,000</b></p>
+    <p style="font-size:12px;color:#888;margin-top:6px">20% MediDoc service fee included. Doctor go receive 80% after consultation.</p>
+    <button class="btn full" onclick="goToCheckout()" style="border:none;margin-top:12px">Continue to Payment →</button>
+  </div>
+</section>
+
+<script>
+let selectedType = 'Audio';
+let selectedPrice = 5000;
+let selectedTime = '';
+let doctor = null;
+
+// ONLY REAL APPROVED DOCTORS
+function getAllDoctorsForBooking(){
+  const reg = JSON.parse(localStorage.getItem('medidoc_registered')||'[]').filter(d=>d.status==='approved');
+  return reg.map(d=>({id:d.id,name:d.name,specialty:d.specialty,price:d.price,img:d.img,license:d.license,available:d.available}));
+}
+
+// Check patient login
+const patient = JSON.parse(localStorage.getItem('medidoc_current_patient') || 'null');
+if(!patient){
+  alert("Please login as patient first.");
+  window.location.href = 'patient-login.html';
+} else {
+  document.getElementById('patientBar').innerHTML = `
+    <div class="patient-bar">
+      <img src="${patient.img || 'https://i.pravatar.cc/100'}">
+      <div><b>Booking as: ${patient.name}</b><br><small>${patient.email}</small></div>
+    </div>`;
+}
+
+const docId = Number(localStorage.getItem('selectedDoctor'));
+doctor = getAllDoctorsForBooking().find(d=>d.id===docId);
+
+if(!doctor){
+  document.body.innerHTML = '<section style="text-align:center;padding:60px 20px"><div style="font-size:50px">⚠️</div><h1>Doctor not found</h1><p style="color:#666;margin:10px 0">This doctor never approved yet, or e no exist.<br>Only approved real doctors fit be booked.</p><a href="doctors.html" class="btn">Back to Doctors</a></section>';
+  throw new Error("Doctor not found");
+}
+
+document.getElementById('doctorInfo').innerHTML = `
+  <div class="doctor-card" style="display:flex;gap:14px;align-items:center;text-align:left">
+    <img src="${doctor.img}" style="width:80px;height:80px">
+    <div><h3>${doctor.name}</h3><p>${doctor.specialty} • ✅ Verified MDCN</p><p style="font-size:12px;color:#666">${doctor.license} • ${doctor.available ? '🟢 Available Now' : '⚪ Offline'}</p></div>
+  </div>`;
+document.getElementById('sumDoctor').textContent = doctor.name;
+
+const times = ["09:00 AM","10:00 AM","11:00 AM","12:00 PM","02:00 PM","03:00 PM","04:00 PM","06:00 PM"];
+document.getElementById('timeGrid').innerHTML = times.map(t=>`<button class="time-btn" onclick="selectTime(this,'${t}')">${t}</button>`).join('');
+
+function selectType(el){
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedType = el.dataset.type; selectedPrice = Number(el.dataset.price);
+  document.getElementById('sumType').textContent = selectedType;
+  document.getElementById('sumPrice').textContent = '₦' + selectedPrice.toLocaleString();
+}
+function selectTime(el, t){
+  document.querySelectorAll('.time-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected'); selectedTime=t;
+  document.getElementById('sumTime').textContent = t;
+}
+function goToCheckout(){
+  if(!selectedTime){ alert("Please select a time first"); return; }
+  const booking = { doctorId: doctor.id, doctorName: doctor.name, doctorImg: doctor.img, doctorLicense: doctor.license, type: selectedType, price: selectedPrice, time: selectedTime, symptoms: document.getElementById('symptoms').value, date: new Date().toDateString() };
+  localStorage.setItem('currentBooking', JSON.stringify(booking));
+  window.location.href = 'checkout.html';
+}
+</script>
+</body>
+</html>

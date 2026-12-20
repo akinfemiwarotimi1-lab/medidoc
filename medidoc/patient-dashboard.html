@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Bookings — MediDoc</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="doctors.css">
+<style>
+.dash-card{background:white;border-radius:18px;padding:18px;margin-bottom:14px;border:1px solid #eee}
+.booking-row{display:flex;gap:12px;align-items:flex-start}
+.booking-row img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.chat-btn{background:#00a86b;color:white;padding:9px 14px;border-radius:999px;font-weight:bold;font-size:13px;display:inline-block;margin-top:8px}
+.call-btn{background:white;color:#00a86b;border:1px solid #00a86b;padding:9px 14px;border-radius:999px;font-weight:bold;font-size:13px;display:inline-block;margin-top:8px;margin-left:6px}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="logo">✚ MediDoc</a><button onclick="logoutPatient()" style="border:none;background:none;cursor:pointer">Logout →</button></header>
+
+<section style="max-width:700px">
+  <div id="patientHeader"></div>
+
+  <div style="display:flex;gap:10px;margin:10px 0">
+    <a href="doctors.html" class="btn" style="padding:12px 18px">+ Book New Doctor</a>
+    <a href="index.html" class="btn outline" style="padding:12px 18px">Home</a>
+  </div>
+
+  <h2>My Bookings & Consultations</h2>
+  <div id="myBookings"></div>
+</section>
+
+<script>
+const patient = JSON.parse(localStorage.getItem('medidoc_current_patient') || 'null');
+if(!patient){ alert("Login as patient first"); window.location.href='patient-login.html'; }
+
+document.getElementById('patientHeader').innerHTML = `
+  <div class="dash-card" style="display:flex;gap:14px;align-items:center">
+    <img src="${patient.img}" style="width:80px;height:80px;border-radius:50%;object-fit:cover">
+    <div><h2>Welcome, ${patient.name}</h2><p>${patient.email} • ${patient.phone}</p><p style="font-size:13px;color:#666">${patient.gender} • DOB: ${patient.dob}</p></div>
+  </div>`;
+
+const all = JSON.parse(localStorage.getItem('medidoc_all_bookings')||'[]');
+const mine = all.filter(b=>b.patientId===patient.id);
+
+if(!mine.length){
+  document.getElementById('myBookings').innerHTML = `<div class="dash-card" style="text-align:center;color:#666">You never book any doctor yet.<br><br><a href="doctors.html" class="btn">Find a Doctor Now</a></div>`;
+} else {
+  document.getElementById('myBookings').innerHTML = mine.slice().reverse().map(b=>`
+    <div class="dash-card">
+      <div class="booking-row">
+        <img src="${b.doctorImg || 'https://i.pravatar.cc/100'}">
+        <div style="flex:1">
+          <b>${b.doctorName}</b> <span style="font-size:12px;color:#888">${b.id}</span><br>
+          <small>${b.type} • ${b.time} • ${b.date} • Paid via ${b.payMethod}</small><br>
+          <p style="margin-top:6px;font-size:14px">Symptoms: ${b.symptoms || 'Not provided'}</p>
+          <p>Paid: <b>₦${b.price.toLocaleString()}</b> • Status: <b style="color:green">Confirmed</b></p>
+          <a href="consultation.html" class="chat-btn" onclick="localStorage.setItem('lastBooking', JSON.stringify(${JSON.stringify(b).replace(/"/g, '&quot;')}))">💬 Open Chat • Voice • Image</a>
+          <span class="call-btn" onclick="alert('Video call go start here for real launch. For now use Chat.')">📹 Video Call</span>
+          <p style="font-size:12px;color:#888;margin-top:8px">Doctor go reply for chat with text, voice note, or image.</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function logoutPatient(){ localStorage.removeItem('medidoc_current_patient'); window.location.href='patient-login.html'; }
+</script>
+</body>
+</html>

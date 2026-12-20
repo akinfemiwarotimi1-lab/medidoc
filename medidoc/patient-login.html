@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Login — MediDoc</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="doctors.css">
+</head>
+<body>
+<header><a href="index.html" class="logo">✚ MediDoc</a><a href="patient-signup.html">Create Account →</a></header>
+<section style="max-width:500px">
+  <h1>Welcome Back</h1>
+  <form id="patientLoginForm" class="auth-form">
+    <label>Email</label><input id="plEmail" type="email" required>
+    <label>Password</label><input id="plPassword" type="password" required>
+    <button class="btn full" type="submit">Login</button>
+    <p id="plMsg"></p>
+  </form>
+</section>
+<script src="patient-auth.js"></script>
+</body>
+</html>

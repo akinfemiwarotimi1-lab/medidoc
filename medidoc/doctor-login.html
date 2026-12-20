@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Login — MediDoc</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="doctors.css">
+</head>
+<body>
+<header><a href="index.html" class="logo">✚ MediDoc</a><a href="doctor-signup.html">Become a Doctor →</a></header>
+<section style="max-width:500px">
+  <h1>Doctor Login</h1>
+  <form id="loginForm" class="auth-form">
+    <label>Email</label><input id="loginEmail" type="email" required>
+    <label>Password</label><input id="loginPassword" type="password" required>
+    <button class="btn full" type="submit">Login</button>
+    <p id="loginMsg"></p>
+  </form>
+  <p style="margin-top:14px;font-size:14px">No account? <a href="doctor-signup.html" style="color:#00a86b;font-weight:bold">Sign up as Doctor</a></p>
+</section>
+<script src="doctor-auth.js"></script>
+</body>
+</html>

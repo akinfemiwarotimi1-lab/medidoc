@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — MediDoc</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="doctors.css">
+<style>
+.pay-btns{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.pay-btns .filter-btn{padding:12px 16px;font-size:15px}
+.pay-btns .filter-btn.active{background:#00a86b;color:white;border-color:#00a86b}
+.info-box{background:#fff3cd;padding:14px;border-radius:12px;font-size:14px;margin:10px 0}
+.person-row{display:flex;gap:12px;align-items:center}
+.person-row img{width:60px;height:60px;border-radius:50%;object-fit:cover}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="logo">✚ MediDoc</a><a href="booking.html">← Back to Booking</a></header>
+
+<section style="max-width:550px">
+  <h1>Checkout</h1>
+  <p style="color:#666;font-size:14px;margin-bottom:14px">Review your booking before you pay. Demo payment for now — real Paystack go come for Step 11.</p>
+
+  <div id="checkoutBox" class="auth-form"></div>
+
+  <h3 style="margin-top:18px">Payment Method</h3>
+  <div class="pay-btns">
+    <button class="filter-btn active" onclick="selectPay(this,'Card')">💳 Card</button>
+    <button class="filter-btn" onclick="selectPay(this,'Transfer')">🏦 Transfer</button>
+    <button class="filter-btn" onclick="selectPay(this,'USSD')">📱 USSD</button>
+  </div>
+  <div id="payInfo" class="info-box">You go pay with Card (Demo). For real launch, Paystack go handle am securely.</div>
+
+  <button class="btn full" onclick="payNow()" style="border:none;margin-top:16px">Pay Now →</button>
+  <p id="payMsg" style="margin-top:10px;text-align:center"></p>
+  <p style="text-align:center;font-size:12px;color:#888;margin-top:8px">🔒 Secure demo checkout • No real money go move yet</p>
+</section>
+
+<script>
+const COMMISSION = 0.20; // 20% for Admin - you fit change to 0.15 or 0.25
+const booking = JSON.parse(localStorage.getItem('currentBooking') || '{}');
+const patient = JSON.parse(localStorage.getItem('medidoc_current_patient') || '{}');
+let payMethod = 'Card';
+
+// If no booking, block page
+if(!booking.doctorName || !booking.price){
+  document.body.innerHTML = '<section style="text-align:center;padding:60px 20px"><h1>No booking found</h1><p style="color:#666;margin:10px 0">Go book a doctor first.</p><a href="doctors.html" class="btn">Find Doctors</a></section>';
+  throw new Error("No booking");
+}
+
+const adminFee = Math.round(booking.price * COMMISSION);
+const doctorEarns = booking.price - adminFee;
+
+document.getElementById('checkoutBox').innerHTML = `
+  <div class="person-row">
+    <img src="${patient.img || 'https://i.pravatar.cc/100'}">
+    <div><small style="color:#888">PATIENT</small><br><b>${patient.name || 'Patient'}</b><br><small>${patient.email || ''} • ${patient.phone || ''}</small></div>
+  </div>
+  <hr style="margin:14px 0;border:none;border-top:1px solid #eee">
+  <div class="person-row">
+    <img src="${booking.doctorImg || 'https://i.pravatar.cc/100'}">
+    <div><small style="color:#888">DOCTOR</small><br><b>${booking.doctorName}</b><br><small>✅ Verified • ${booking.doctorLicense || ''}</small></div>
+  </div>
+  <hr style="margin:14px 0;border:none;border-top:1px solid #eee">
+  <p>Consultation: <b>${booking.type}</b> • ${booking.time} • ${booking.date}</p>
+  <p style="margin-top:6px">Symptoms: <small>${booking.symptoms || 'Not provided'}</small></p>
+  <hr style="margin:14px 0;border:none;border-top:1px solid #eee">
+  <p>Consultation Fee: ₦${booking.price.toLocaleString()}</p>
+  <p>Service Fee (MediDoc 20%): ₦${adminFee.toLocaleString()}</p>
+  <p style="font-size:18px;margin-top:8px"><b>Total to Pay: ₦${booking.price.toLocaleString()}</b></p>
+  <p style="font-size:12px;color:#888;margin-top:6px">Doctor go receive <b style="color:#00a86b">₦${doctorEarns.toLocaleString()} (80%)</b> after consultation. Admin go keep ₦${adminFee.toLocaleString()} (20%).</p>
+`;
+
+function selectPay(el, m){
+  document.querySelectorAll('.pay-btns .filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  payMethod = m;
+  const info = document.getElementById('payInfo');
+  if(m==='Card') info.textContent = 'You go pay with Card (Demo). For real launch, Paystack popup go open here.';
+  if(m==='Transfer') info.textContent = 'Transfer to: MediDoc - 0123456789 - GTBank (Demo). Use booking ID as narration. After transfer, click Pay Now.';
+  if(m==='USSD') info.textContent = 'Dial *737*... USSD code go show here for real launch. For now, click Pay Now for demo.';
+}
+
+function payNow(){
+  const btn = document.querySelector('.btn.full');
+  btn.textContent = "Processing...";
+  btn.disabled = true;
+  document.getElementById('payMsg').textContent = "⏳ Processing payment...";
+  document.getElementById('payMsg').style.color = "orange";
+
+  setTimeout(()=>{
+    const bookingId = 'MD-2026-' + Math.floor(1000 + Math.random()*9000);
+    const finalBooking = {
+      ...booking,
+      id: bookingId,
+      patientId: patient.id,
+      patientName: patient.name,
+      patientImg: patient.img,
+      patientPhone: patient.phone,
+      payMethod,
+      adminFee,
+      doctorEarns,
+      status: 'paid',
+      createdAt: new Date().toLocaleString()
+    };
+
+    // Save for patient history
+    let allPatients = JSON.parse(localStorage.getItem('medidoc_patients')||'[]');
+    let p = allPatients.find(x=>x.id===patient.id);
+    if(p){ p.bookings = p.bookings||[]; p.bookings.push(finalBooking); localStorage.setItem('medidoc_patients', JSON.stringify(allPatients)); }
+
+    // Save for admin + doctor dashboards
+    let allBookings = JSON.parse(localStorage.getItem('medidoc_all_bookings')||'[]');
+    allBookings.push(finalBooking);
+    localStorage.setItem('medidoc_all_bookings', JSON.stringify(allBookings));
+    localStorage.setItem('lastBooking', JSON.stringify(finalBooking));
+
+    window.location.href = 'success.html';
+  }, 1200);
+}
+</script>
+</body>
+</html>
